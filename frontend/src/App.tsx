@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Box, Camera, FolderKanban, Layers } from 'lucide-react';
 import { ExportPanel } from './components/ExportPanel';
 import { HeaderBar } from './components/HeaderBar';
 import { ProjectSidebar } from './components/ProjectSidebar';
@@ -60,6 +61,7 @@ export default function App() {
   const [activeProjectId, setActiveProjectId] = useState<string | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [scanOpen, setScanOpen] = useState(false);
+  const [mobileTab, setMobileTab] = useState<'viewer' | 'projects' | 'export'>('viewer');
   const [uploading, setUploading] = useState(false);
   const [processing, setProcessing] = useState(false);
   const [wallThickness, setWallThickness] = useState(0.1);
@@ -100,6 +102,7 @@ export default function App() {
     setProjects((prev) => [demoItem, ...prev.filter((p) => !p.id.startsWith('demo-'))]);
     setActiveProjectId(demoId);
     setMeasurements([]);
+    setMobileTab('viewer');
     showToast('Loaded built-in 3D Demo Room (Point Cloud + RoomPlan)');
   }, [showToast]);
 
@@ -131,6 +134,7 @@ export default function App() {
       setProjects((prev) => [simItem, ...prev]);
       setActiveProjectId(simId);
       setMeasurements([]);
+      setMobileTab('viewer');
       showToast(`Generated simulated scan: ${simItem.name}`);
     },
     [showToast],
@@ -220,6 +224,7 @@ export default function App() {
   const handleSelectProject = (id: string) => {
     setActiveProjectId(id);
     setMeasurements([]);
+    setMobileTab('viewer');
     const found = projects.find((p) => p.id === id);
     if (found && mode === 'backend') {
       void loadPreviewForProject(found, apiUrl);
@@ -331,6 +336,7 @@ export default function App() {
       showToast(err instanceof Error ? err.message : 'Upload failed', 'error');
     } finally {
       setUploading(false);
+      setMobileTab('viewer');
     }
   };
 
@@ -447,7 +453,7 @@ export default function App() {
   };
 
   return (
-    <div className="flex h-screen w-screen flex-col overflow-hidden bg-slate-950 text-slate-100">
+    <div className="flex h-dvh w-screen flex-col overflow-hidden bg-slate-950 text-slate-100">
       <HeaderBar
         mode={mode}
         apiUrl={apiUrl}
@@ -456,12 +462,17 @@ export default function App() {
         onLoadDemo={loadDemoRoom}
       />
 
-      <div className="flex min-h-0 flex-1 overflow-hidden">
+      <div className="relative flex min-h-0 flex-1 overflow-hidden">
         <ProjectSidebar
           mode={mode}
           projects={projects}
           activeProjectId={activeProjectId}
           uploading={uploading}
+          className={
+            mobileTab === 'projects'
+              ? 'absolute inset-0 z-20 flex w-full flex-col bg-slate-950 lg:static lg:z-auto lg:flex lg:w-72 lg:shrink-0 lg:border-r lg:border-slate-800 lg:bg-slate-900/70'
+              : 'hidden lg:flex lg:w-72 lg:shrink-0 lg:flex-col lg:border-r lg:border-slate-800 lg:bg-slate-900/70'
+          }
           onUploadFiles={handleUploadFiles}
           onSelectProject={handleSelectProject}
           onDeleteProject={handleDeleteProject}
@@ -480,6 +491,11 @@ export default function App() {
           wallThickness={wallThickness}
           onWallThicknessChange={setWallThickness}
           processing={processing}
+          className={
+            mobileTab === 'export'
+              ? 'absolute inset-0 z-20 flex w-full flex-col bg-slate-950 lg:static lg:z-auto lg:flex lg:w-80 lg:shrink-0 lg:border-l lg:border-slate-800 lg:bg-slate-900/70'
+              : 'hidden lg:flex lg:w-80 lg:shrink-0 lg:flex-col lg:border-l lg:border-slate-800 lg:bg-slate-900/70'
+          }
           onProcessPointCloud={handleProcessPointCloud}
           onExportClientPly={handleExportClientPly}
           onProcessRoomPlan={handleProcessRoomPlan}
@@ -492,6 +508,65 @@ export default function App() {
           onClearMeasurements={() => setMeasurements([])}
         />
       </div>
+
+      {/* Mobile Bottom Navigation Bar */}
+      <nav className="safe-bottom grid shrink-0 grid-cols-4 border-t border-slate-800 bg-slate-900/95 backdrop-blur lg:hidden">
+        <button
+          type="button"
+          onClick={() => setMobileTab('projects')}
+          className={`flex flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-medium transition ${
+            mobileTab === 'projects' ? 'text-cyan-400' : 'text-slate-400 hover:text-slate-200'
+          }`}
+        >
+          <div className="relative">
+            <FolderKanban className="h-4 w-4" />
+            {projects.length > 0 && (
+              <span className="absolute -top-1.5 -right-2.5 rounded-full bg-cyan-600 px-1 text-[9px] font-bold text-white">
+                {projects.length}
+              </span>
+            )}
+          </div>
+          <span>Projects</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setMobileTab('viewer')}
+          className={`flex flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-medium transition ${
+            mobileTab === 'viewer' ? 'text-cyan-400' : 'text-slate-400 hover:text-slate-200'
+          }`}
+        >
+          <Box className="h-4 w-4" />
+          <span>3D View</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setMobileTab('export')}
+          className={`flex flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-medium transition ${
+            mobileTab === 'export' ? 'text-cyan-400' : 'text-slate-400 hover:text-slate-200'
+          }`}
+        >
+          <div className="relative">
+            <Layers className="h-4 w-4" />
+            {measurements.length > 0 && (
+              <span className="absolute -top-1.5 -right-2.5 rounded-full bg-emerald-600 px-1 text-[9px] font-bold text-white">
+                {measurements.length}
+              </span>
+            )}
+          </div>
+          <span>Export</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setScanOpen(true)}
+          className="flex flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-medium text-cyan-300 transition hover:text-cyan-200"
+        >
+          <Camera className="h-4 w-4" />
+          <span>Scan</span>
+        </button>
+      </nav>
 
       <SettingsModal
         open={settingsOpen}
@@ -512,7 +587,7 @@ export default function App() {
 
       {toast && (
         <div
-          className={`fixed bottom-4 left-1/2 z-50 -translate-x-1/2 rounded-lg border px-4 py-2 text-xs font-medium shadow-xl backdrop-blur ${
+          className={`fixed bottom-20 left-1/2 z-50 max-w-[92vw] -translate-x-1/2 rounded-lg border px-4 py-2 text-center text-xs font-medium shadow-xl backdrop-blur lg:bottom-4 ${
             toast.kind === 'error'
               ? 'border-rose-500/50 bg-rose-950/90 text-rose-200'
               : 'border-cyan-500/50 bg-slate-900/95 text-cyan-200'

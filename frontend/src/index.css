@@ -8,4 +8,9 @@ body,
   padding: 0;
   background-color: #020617;
   color: #f1f5f9;
+  overscroll-behavior: none;
+}
+
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
 }

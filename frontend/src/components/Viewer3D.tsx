@@ -3,7 +3,7 @@ import { Canvas, useThree, type ThreeEvent } from '@react-three/fiber';
 import { GizmoHelper, GizmoViewport, Grid, Html, Line, OrbitControls } from '@react-three/drei';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { Box, Eye, EyeOff, Grid3x3, RotateCcw, Ruler } from 'lucide-react';
+import { Box, Eye, EyeOff, Grid3x3, RotateCcw, Ruler, SlidersHorizontal } from 'lucide-react';
 import type {
   CameraPreset,
   Measurement,
@@ -267,6 +267,7 @@ export function Viewer3D({
   const [showBim, setShowBim] = useState(true);
   const [wireframe, setWireframe] = useState(false);
   const [measureMode, setMeasureMode] = useState(false);
+  const [showViewOpts, setShowViewOpts] = useState(false);
   const [pendingStart, setPendingStart] = useState<[number, number, number] | null>(null);
 
   const triggerPreset = (next: CameraPreset) => {
@@ -302,16 +303,16 @@ export function Viewer3D({
   const hasGlb = Boolean(project?.glbBuffer);
 
   return (
-    <div className="relative flex min-h-0 flex-1 flex-col bg-slate-950">
+    <div className="relative flex min-h-0 min-w-0 flex-1 touch-none flex-col overflow-hidden bg-slate-950">
       {/* Top Toolbar */}
-      <div className="pointer-events-none absolute top-3 right-3 left-3 z-10 flex flex-wrap items-center justify-between gap-2">
+      <div className="pointer-events-none absolute top-2.5 right-2.5 left-2.5 z-10 flex flex-wrap items-start justify-between gap-2 sm:top-3 sm:right-3 sm:left-3">
         <div className="pointer-events-auto flex items-center gap-1 rounded-xl border border-slate-800 bg-slate-900/85 p-1 backdrop-blur">
           {(['3d', 'top', 'front'] as const).map((p) => (
             <button
               key={p}
               type="button"
               onClick={() => triggerPreset(p)}
-              className={`rounded-lg px-2.5 py-1 text-xs font-medium uppercase transition ${
+              className={`rounded-lg px-2 py-1 text-[11px] font-medium uppercase transition sm:px-2.5 sm:text-xs ${
                 preset === p
                   ? 'bg-cyan-600 text-white'
                   : 'text-slate-300 hover:bg-slate-800 hover:text-white'
@@ -330,74 +331,146 @@ export function Viewer3D({
           </button>
         </div>
 
-        <div className="pointer-events-auto flex flex-wrap items-center gap-1.5 rounded-xl border border-slate-800 bg-slate-900/85 p-1 backdrop-blur">
-          <button
-            type="button"
-            onClick={() => {
-              setMeasureMode((v) => !v);
-              setPendingStart(null);
-            }}
-            className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium transition ${
-              measureMode
-                ? 'bg-amber-500 text-slate-950'
-                : 'text-slate-200 hover:bg-slate-800'
-            }`}
-          >
-            <Ruler className="h-3.5 w-3.5" />
-            <span>2-Point Measure</span>
-          </button>
-
-          {hasPointCloud && (
+        <div className="pointer-events-auto flex flex-col items-end gap-1.5">
+          <div className="flex items-center gap-1 rounded-xl border border-slate-800 bg-slate-900/85 p-1 backdrop-blur">
             <button
               type="button"
-              onClick={() => setShowPoints((v) => !v)}
-              className={`flex items-center gap-1 rounded-lg px-2 py-1 text-xs transition ${
-                showPoints ? 'bg-slate-800 text-cyan-300' : 'text-slate-400 hover:bg-slate-800'
+              onClick={() => {
+                setMeasureMode((v) => !v);
+                setPendingStart(null);
+              }}
+              className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[11px] font-medium transition sm:text-xs ${
+                measureMode
+                  ? 'bg-amber-500 text-slate-950'
+                  : 'text-slate-200 hover:bg-slate-800'
               }`}
             >
-              {showPoints ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
-              <span>Points</span>
+              <Ruler className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">2-Point Measure</span>
+              <span className="sm:hidden">Measure</span>
             </button>
-          )}
 
-          {(hasRoomPlan || hasGlb) && (
-            <>
-              <button
-                type="button"
-                onClick={() => setShowBim((v) => !v)}
-                className={`flex items-center gap-1 rounded-lg px-2 py-1 text-xs transition ${
-                  showBim ? 'bg-slate-800 text-cyan-300' : 'text-slate-400 hover:bg-slate-800'
-                }`}
-              >
-                <Box className="h-3.5 w-3.5" />
-                <span>BIM</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setWireframe((v) => !v)}
-                className={`flex items-center gap-1 rounded-lg px-2 py-1 text-xs transition ${
-                  wireframe ? 'bg-slate-800 text-cyan-300' : 'text-slate-400 hover:bg-slate-800'
-                }`}
-              >
-                <Grid3x3 className="h-3.5 w-3.5" />
-                <span>Wire</span>
-              </button>
-            </>
-          )}
+            <button
+              type="button"
+              onClick={() => setShowViewOpts((v) => !v)}
+              className={`flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-medium transition sm:hidden ${
+                showViewOpts ? 'bg-slate-800 text-cyan-300' : 'text-slate-300 hover:bg-slate-800'
+              }`}
+            >
+              <SlidersHorizontal className="h-3.5 w-3.5" />
+              <span>View</span>
+            </button>
 
-          {hasPointCloud && (
-            <label className="flex items-center gap-1.5 px-2 text-[11px] text-slate-300">
-              <span>Pt Size</span>
-              <input
-                type="range"
-                min={0.01}
-                max={0.14}
-                step={0.005}
-                value={pointSize}
-                onChange={(e) => setPointSize(parseFloat(e.target.value))}
-                className="w-20 accent-cyan-400"
-              />
-            </label>
+            <div className="hidden items-center gap-1 sm:flex">
+              {hasPointCloud && (
+                <button
+                  type="button"
+                  onClick={() => setShowPoints((v) => !v)}
+                  className={`flex items-center gap-1 rounded-lg px-2 py-1 text-xs transition ${
+                    showPoints ? 'bg-slate-800 text-cyan-300' : 'text-slate-400 hover:bg-slate-800'
+                  }`}
+                >
+                  {showPoints ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
+                  <span>Points</span>
+                </button>
+              )}
+
+              {(hasRoomPlan || hasGlb) && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => setShowBim((v) => !v)}
+                    className={`flex items-center gap-1 rounded-lg px-2 py-1 text-xs transition ${
+                      showBim ? 'bg-slate-800 text-cyan-300' : 'text-slate-400 hover:bg-slate-800'
+                    }`}
+                  >
+                    <Box className="h-3.5 w-3.5" />
+                    <span>BIM</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setWireframe((v) => !v)}
+                    className={`flex items-center gap-1 rounded-lg px-2 py-1 text-xs transition ${
+                      wireframe ? 'bg-slate-800 text-cyan-300' : 'text-slate-400 hover:bg-slate-800'
+                    }`}
+                  >
+                    <Grid3x3 className="h-3.5 w-3.5" />
+                    <span>Wire</span>
+                  </button>
+                </>
+              )}
+
+              {hasPointCloud && (
+                <label className="flex items-center gap-1.5 px-2 text-[11px] text-slate-300">
+                  <span>Pt Size</span>
+                  <input
+                    type="range"
+                    min={0.01}
+                    max={0.14}
+                    step={0.005}
+                    value={pointSize}
+                    onChange={(e) => setPointSize(parseFloat(e.target.value))}
+                    className="w-20 accent-cyan-400"
+                  />
+                </label>
+              )}
+            </div>
+          </div>
+
+          {/* Mobile Collapsible View Controls */}
+          {showViewOpts && (
+            <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-slate-800 bg-slate-900/95 p-2 shadow-xl backdrop-blur sm:hidden">
+              {hasPointCloud && (
+                <button
+                  type="button"
+                  onClick={() => setShowPoints((v) => !v)}
+                  className={`flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs ${
+                    showPoints ? 'bg-slate-800 text-cyan-300' : 'text-slate-400'
+                  }`}
+                >
+                  {showPoints ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
+                  <span>Points</span>
+                </button>
+              )}
+              {(hasRoomPlan || hasGlb) && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => setShowBim((v) => !v)}
+                    className={`flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs ${
+                      showBim ? 'bg-slate-800 text-cyan-300' : 'text-slate-400'
+                    }`}
+                  >
+                    <Box className="h-3.5 w-3.5" />
+                    <span>BIM</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setWireframe((v) => !v)}
+                    className={`flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs ${
+                      wireframe ? 'bg-slate-800 text-cyan-300' : 'text-slate-400'
+                    }`}
+                  >
+                    <Grid3x3 className="h-3.5 w-3.5" />
+                    <span>Wire</span>
+                  </button>
+                </>
+              )}
+              {hasPointCloud && (
+                <label className="flex items-center gap-2 px-1 text-[11px] text-slate-300">
+                  <span>Pt Size</span>
+                  <input
+                    type="range"
+                    min={0.01}
+                    max={0.14}
+                    step={0.005}
+                    value={pointSize}
+                    onChange={(e) => setPointSize(parseFloat(e.target.value))}
+                    className="w-24 accent-cyan-400"
+                  />
+                </label>
+              )}
+            </div>
           )}
         </div>
       </div>
@@ -510,7 +583,7 @@ export function Viewer3D({
           pointSize={pointSize}
         />
 
-        <GizmoHelper alignment="bottom-right" margin={[68, 68]}>
+        <GizmoHelper alignment="bottom-right" margin={[52, 52]}>
           <GizmoViewport axisColors={['#ef4444', '#22c55e', '#3b82f6']} labelColor="white" />
         </GizmoHelper>
       </Canvas>

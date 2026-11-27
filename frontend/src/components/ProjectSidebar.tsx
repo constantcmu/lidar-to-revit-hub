@@ -8,6 +8,7 @@ interface ProjectSidebarProps {
   projects: ProjectItem[];
   activeProjectId: string | null;
   uploading: boolean;
+  className?: string;
   onUploadFiles: (files: FileList) => void;
   onSelectProject: (id: string) => void;
   onDeleteProject: (id: string) => void;
@@ -26,6 +27,7 @@ export function ProjectSidebar({
   projects,
   activeProjectId,
   uploading,
+  className = 'flex w-72 shrink-0 flex-col border-r border-slate-800 bg-slate-900/70',
   onUploadFiles,
   onSelectProject,
   onDeleteProject,
@@ -42,7 +44,7 @@ export function ProjectSidebar({
   };
 
   return (
-    <aside className="flex w-72 shrink-0 flex-col border-r border-slate-800 bg-slate-900/70">
+    <aside className={className}>
       <div className="border-b border-slate-800 p-3">
         <div
           onDragOver={(e) => {

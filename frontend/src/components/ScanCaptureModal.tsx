@@ -175,8 +175,8 @@ export function ScanCaptureModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
-      <div className="flex max-h-[90vh] w-full max-w-2xl flex-col rounded-xl border border-slate-700 bg-slate-900 shadow-2xl">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-3 backdrop-blur-sm sm:p-4">
+      <div className="flex max-h-[92dvh] w-full max-w-2xl flex-col rounded-xl border border-slate-700 bg-slate-900 shadow-2xl">
         <div className="flex items-center justify-between border-b border-slate-800 px-5 py-3.5">
           <div className="flex items-center gap-2">
             <Camera className="h-4 w-4 text-cyan-400" />
@@ -233,7 +233,7 @@ export function ScanCaptureModal({
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-5 text-xs">
+        <div className="flex-1 overflow-y-auto p-4 text-xs sm:p-5">
           {tab === 'ios' && (
             <div className="space-y-4">
               <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3.5 text-amber-200">

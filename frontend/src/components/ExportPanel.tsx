@@ -15,6 +15,7 @@ interface ExportPanelProps {
   wallThickness: number;
   onWallThicknessChange: (val: number) => void;
   processing: boolean;
+  className?: string;
   onProcessPointCloud: (params: PointCloudProcessParams) => void;
   onExportClientPly: (voxelSize: number, convertZUp: boolean, originAlignment: OriginAlignment) => void;
   onProcessRoomPlan: (params: RoomPlanProcessParams) => void;
@@ -31,6 +32,7 @@ export function ExportPanel({
   wallThickness,
   onWallThicknessChange,
   processing,
+  className = 'flex w-80 shrink-0 flex-col border-l border-slate-800 bg-slate-900/70',
   onProcessPointCloud,
   onExportClientPly,
   onProcessRoomPlan,
@@ -66,7 +68,7 @@ export function ExportPanel({
   const hasRpData = Boolean(project?.roomPlan) || project?.file_type === 'roomplan';
 
   return (
-    <aside className="flex w-80 shrink-0 flex-col border-l border-slate-800 bg-slate-900/70">
+    <aside className={className}>
       <div className="border-b border-slate-800 p-3">
         <div className="mb-2.5 flex items-center gap-1.5 text-xs font-semibold text-slate-200">
           <Layers className="h-4 w-4 text-cyan-400" />
