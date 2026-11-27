@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ExportPanel } from './components/ExportPanel';
 import { HeaderBar } from './components/HeaderBar';
 import { ProjectSidebar } from './components/ProjectSidebar';
+import { ScanCaptureModal } from './components/ScanCaptureModal';
 import { SettingsModal } from './components/SettingsModal';
 import { Viewer3D } from './components/Viewer3D';
 import {
@@ -58,6 +59,7 @@ export default function App() {
   const [projects, setProjects] = useState<ProjectItem[]>([]);
   const [activeProjectId, setActiveProjectId] = useState<string | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [scanOpen, setScanOpen] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [processing, setProcessing] = useState(false);
   const [wallThickness, setWallThickness] = useState(0.1);
@@ -100,6 +102,39 @@ export default function App() {
     setMeasurements([]);
     showToast('Loaded built-in 3D Demo Room (Point Cloud + RoomPlan)');
   }, [showToast]);
+
+  const handleSimulatedScan = useCallback(
+    (name: string, width: number, depth: number, height: number) => {
+      const sim = createDemoRoom(width, depth, height);
+      const simId = `sim-${Date.now()}`;
+      const simItem: ProjectItem = {
+        id: simId,
+        name: `${name} (${width}m × ${depth}m × ${height}m)`,
+        file_type: 'demo',
+        original_filename: `${name.toLowerCase().replace(/[^a-z0-9]+/g, '_') || 'simulated_room'}.ply`,
+        point_count: sim.pointCloud.count,
+        file_size_bytes: sim.fileSizeBytes,
+        status: 'demo',
+        scan_date: new Date().toISOString(),
+        created_at: new Date().toISOString(),
+        metadata: {
+          raw_points: sim.pointCloud.count,
+          walls: sim.roomPlan.walls.length,
+          doors: sim.roomPlan.doors.length,
+          windows: sim.roomPlan.windows.length,
+          openings: sim.roomPlan.openings?.length ?? 0,
+        },
+        source: 'local',
+        pointCloud: sim.pointCloud,
+        roomPlan: sim.roomPlan,
+      };
+      setProjects((prev) => [simItem, ...prev]);
+      setActiveProjectId(simId);
+      setMeasurements([]);
+      showToast(`Generated simulated scan: ${simItem.name}`);
+    },
+    [showToast],
+  );
 
   const loadPreviewForProject = useCallback(
     async (item: ProjectItem, targetUrl: string) => {
@@ -417,6 +452,7 @@ export default function App() {
         mode={mode}
         apiUrl={apiUrl}
         onOpenSettings={() => setSettingsOpen(true)}
+        onOpenScan={() => setScanOpen(true)}
         onLoadDemo={loadDemoRoom}
       />
 
@@ -464,6 +500,14 @@ export default function App() {
         onClose={() => setSettingsOpen(false)}
         onSaveAndConnect={handleSaveAndConnect}
         onSwitchStandalone={handleSwitchStandalone}
+      />
+
+      <ScanCaptureModal
+        open={scanOpen}
+        apiUrl={apiUrl}
+        onClose={() => setScanOpen(false)}
+        onImportFiles={handleUploadFiles}
+        onSimulatedScan={handleSimulatedScan}
       />
 
       {toast && (

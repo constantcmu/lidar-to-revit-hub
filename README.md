@@ -68,3 +68,8 @@ git push -u origin main
 จากนั้นไปที่ GitHub Repository → **Settings → Pages → Build and deployment → Source: GitHub Actions**  
 GitHub Actions (`.github/workflows/deploy-pages.yml`) จะ Build `/frontend` และ Deploy ขึ้นลิงก์:
 `https://constantcmu.github.io/lidar-to-revit-hub/`
+
+---
+
+## 4. แอป iPhone LiDAR Native (`/ios-scanner`)
+สำหรับเครื่อง Mac ที่มี Xcode สามารถเปิดไฟล์ SwiftUI ในโฟลเดอร์ [`ios-scanner/`](ios-scanner/README_IOS.md) (Deployment Target **iOS 17.0+** บน iPhone Pro / iPad Pro ที่มี LiDAR) เพื่อสแกนด้วย Apple RoomPlan และกดอัปโหลด `.json` เข้า `POST /api/projects/upload` ได้โดยตรง

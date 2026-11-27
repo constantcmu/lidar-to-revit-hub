@@ -1,14 +1,21 @@
-import { Box, Cuboid, Settings, Wifi, WifiOff } from 'lucide-react';
+import { Box, Camera, Cuboid, Settings, Wifi, WifiOff } from 'lucide-react';
 import type { AppMode } from '../types';
 
 interface HeaderBarProps {
   mode: AppMode;
   apiUrl: string;
   onOpenSettings: () => void;
+  onOpenScan: () => void;
   onLoadDemo: () => void;
 }
 
-export function HeaderBar({ mode, apiUrl, onOpenSettings, onLoadDemo }: HeaderBarProps) {
+export function HeaderBar({
+  mode,
+  apiUrl,
+  onOpenSettings,
+  onOpenScan,
+  onLoadDemo,
+}: HeaderBarProps) {
   const isBackend = mode === 'backend';
 
   return (
@@ -40,6 +47,16 @@ export function HeaderBar({ mode, apiUrl, onOpenSettings, onLoadDemo }: HeaderBa
         >
           {isBackend ? <Wifi className="h-3.5 w-3.5" /> : <WifiOff className="h-3.5 w-3.5" />}
           <span>{isBackend ? 'Backend Connected' : 'Standalone Mode'}</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={onOpenScan}
+          className="flex items-center gap-1.5 rounded-lg border border-cyan-500/40 bg-cyan-500/15 px-3 py-1.5 text-xs font-medium text-cyan-200 transition hover:bg-cyan-500/25"
+        >
+          <Camera className="h-3.5 w-3.5" />
+          <span className="hidden sm:inline">Scan / iPhone</span>
+          <span className="sm:hidden">Scan</span>
         </button>
 
         <button

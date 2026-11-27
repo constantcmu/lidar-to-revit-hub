@@ -14,16 +14,24 @@ function makeTransform(tx: number, ty: number, tz: number, rotY: number): number
   return [c, 0, -s, 0, 0, 1, 0, 0, s, 0, c, 0, tx, ty, tz, 1];
 }
 
-export function createDemoRoom(): {
+function clamp(val: number, min: number, max: number): number {
+  return Math.min(max, Math.max(min, val));
+}
+
+export function createDemoRoom(
+  optW = 5.0,
+  optD = 4.0,
+  optH = 2.8,
+): {
   pointCloud: PointCloudData;
   roomPlan: RoomPlanData;
   fileSizeBytes: number;
 } {
   const rand = makeSeededRandom(42);
-  const W = 5.0;
-  const D = 4.0;
-  const H = 2.8;
-  const step = 0.12;
+  const W = clamp(Number.isFinite(optW) ? optW : 5.0, 2.0, 20.0);
+  const D = clamp(Number.isFinite(optD) ? optD : 4.0, 2.0, 20.0);
+  const H = clamp(Number.isFinite(optH) ? optH : 2.8, 2.2, 6.0);
+  const step = Math.max(0.12, Math.min(0.25, Math.max(W, D) / 40));
 
   const posList: number[] = [];
   const colList: number[] = [];
@@ -47,17 +55,23 @@ export function createDemoRoom(): {
     }
   }
 
+  const doorW = Math.min(0.9, W * 0.35);
+  const doorH = Math.min(2.1, H - 0.25);
+  const winW = Math.min(1.5, D * 0.45);
+  const winBottom = Math.min(0.95, H * 0.35);
+  const winTop = Math.min(H - 0.25, winBottom + 1.2);
+
   // 4 Walls with door opening on South (+Z) and window opening on East (+X)
   for (let y = 0.08; y <= H + 1e-6; y += step) {
     for (let x = -W / 2; x <= W / 2 + 1e-6; x += step) {
       pushPt(x, y, -D / 2 + (rand() - 0.5) * 0.016, 42, 198, 184);
-      if (!(x > -0.45 && x < 0.45 && y < 2.1)) {
+      if (!(x > -doorW / 2 && x < doorW / 2 && y < doorH)) {
         pushPt(x, y, D / 2 + (rand() - 0.5) * 0.016, 46, 184, 200);
       }
     }
     for (let z = -D / 2; z <= D / 2 + 1e-6; z += step) {
       pushPt(-W / 2 + (rand() - 0.5) * 0.016, y, z, 62, 158, 220);
-      if (!(z > -0.75 && z < 0.75 && y > 0.95 && y < 2.15)) {
+      if (!(z > -winW / 2 && z < winW / 2 && y > winBottom && y < winTop)) {
         pushPt(W / 2 + (rand() - 0.5) * 0.016, y, z, 62, 158, 220);
       }
     }
@@ -66,9 +80,9 @@ export function createDemoRoom(): {
   // 80 stray noise points
   for (let i = 0; i < 80; i++) {
     pushPt(
-      (rand() - 0.5) * 5.8,
-      rand() * 3.0,
-      (rand() - 0.5) * 4.8,
+      (rand() - 0.5) * (W + 0.8),
+      rand() * (H + 0.2),
+      (rand() - 0.5) * (D + 0.8),
       240,
       88,
       115,
@@ -86,25 +100,25 @@ export function createDemoRoom(): {
     version: 2,
     story: 0,
     walls: [
-      { identifier: 'wall-north', dimensions: [5.0, 2.8, 0.0], transform: makeTransform(0.0, 1.4, -2.0, 0.0) },
-      { identifier: 'wall-south', dimensions: [5.0, 2.8, 0.0], transform: makeTransform(0.0, 1.4, 2.0, Math.PI) },
-      { identifier: 'wall-west', dimensions: [4.0, 2.8, 0.0], transform: makeTransform(-2.5, 1.4, 0.0, Math.PI / 2) },
-      { identifier: 'wall-east', dimensions: [4.0, 2.8, 0.0], transform: makeTransform(2.5, 1.4, 0.0, -Math.PI / 2) },
+      { identifier: 'wall-north', dimensions: [W, H, 0.0], transform: makeTransform(0.0, H / 2, -D / 2, 0.0) },
+      { identifier: 'wall-south', dimensions: [W, H, 0.0], transform: makeTransform(0.0, H / 2, D / 2, Math.PI) },
+      { identifier: 'wall-west', dimensions: [D, H, 0.0], transform: makeTransform(-W / 2, H / 2, 0.0, Math.PI / 2) },
+      { identifier: 'wall-east', dimensions: [D, H, 0.0], transform: makeTransform(W / 2, H / 2, 0.0, -Math.PI / 2) },
     ],
     doors: [
       {
         identifier: 'door-main',
         parentIdentifier: 'wall-south',
-        dimensions: [0.9, 2.1, 0.0],
-        transform: makeTransform(0.0, 1.05, 2.0, Math.PI),
+        dimensions: [doorW, doorH, 0.0],
+        transform: makeTransform(0.0, doorH / 2, D / 2, Math.PI),
       },
     ],
     windows: [
       {
         identifier: 'window-east',
         parentIdentifier: 'wall-east',
-        dimensions: [1.5, 1.2, 0.0],
-        transform: makeTransform(2.5, 1.55, 0.0, -Math.PI / 2),
+        dimensions: [winW, Math.max(0.4, winTop - winBottom), 0.0],
+        transform: makeTransform(W / 2, (winBottom + winTop) / 2, 0.0, -Math.PI / 2),
       },
     ],
     openings: [],
