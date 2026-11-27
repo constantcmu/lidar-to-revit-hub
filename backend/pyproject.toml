@@ -1,0 +1,20 @@
+[project]
+name = "lidar-to-revit-backend"
+version = "0.1.0"
+description = "FastAPI backend for converting iPhone LiDAR Point Clouds (.PLY/.LAS) to .E57 and Apple RoomPlan JSON to IFC4 (METRE) for Autodesk Revit"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.32.0",
+    "python-multipart>=0.0.12",
+    "pydantic>=2.9.0",
+    "numpy>=1.26.0",
+    "open3d>=0.19.0",
+    "pye57>=0.4.1",
+    "laspy>=2.5.0",
+    "lazrs>=0.6.0",
+    "ifcopenshell>=0.8.0",
+]
+
+[tool.uv]
+package = false

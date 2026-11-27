@@ -1,0 +1,16 @@
+node_modules/
+frontend/dist/
+.venv/
+__pycache__/
+*.pyc
+.env
+backend/storage/
+scripts/samples/
+*.ply
+*.e57
+*.las
+*.laz
+*.ifc
+*.sqlite
+*.db
+.DS_Store
